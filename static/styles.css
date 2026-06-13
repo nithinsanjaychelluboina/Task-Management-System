@@ -1,0 +1,11 @@
+body{font-family:system-ui,Segoe UI,Arial;padding:20px;background:#f5f7fb}
+.container{max-width:800px;margin:0 auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+#task-form{display:flex;gap:8px;margin-bottom:12px}
+#task-form input,#task-form select{padding:8px;flex:1}
+#task-form button{padding:8px}
+#tasks{list-style:none;padding:0;margin:0}
+.task{padding:12px;border:1px solid #eee;margin-bottom:8px;border-radius:6px}
+.task-head{display:flex;justify-content:space-between;align-items:center}
+.task-body{margin-top:8px;color:#333}
+.task-actions{margin-top:8px;display:flex;gap:8px;align-items:center}
+.meta{color:#888;font-size:0.9em}

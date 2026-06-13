@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tasks UI</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Tasks</h1>
+
+      <form id="task-form">
+        <input id="title" placeholder="Title" required />
+        <input id="description" placeholder="Description" />
+        <select id="status">
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+        <button type="submit">Add Task</button>
+      </form>
+
+      <div id="filters">
+        <label>Filter:
+          <select id="filter-status">
+            <option value="">All</option>
+            <option value="todo">To Do</option>
+            <option value="in-progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+        <label>Sort:
+          <select id="sort-order">
+            <option value="asc">Oldest</option>
+            <option value="desc">Newest</option>
+          </select>
+        </label>
+      </div>
+
+      <ul id="tasks"></ul>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
