@@ -4,3 +4,7 @@ venv/
 env/
 ENV/
 pyvenv/
+
+# Database files
+tasks.db
+
