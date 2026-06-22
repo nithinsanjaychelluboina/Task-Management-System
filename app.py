@@ -32,10 +32,18 @@ except Exception:
             title TEXT NOT NULL,
             description TEXT,
             status TEXT,
+            due_time TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
     sqlite_conn.commit()
+    # If an older DB exists without the due_time column, try to add it.
+    try:
+        c.execute("ALTER TABLE tasks ADD COLUMN due_time TEXT")
+        sqlite_conn.commit()
+    except Exception:
+        # ignore if column already exists or cannot be added
+        pass
 
 
 def get_conn():
@@ -56,20 +64,21 @@ def create_task():
     title = data.get('title')
     description = data.get('description')
     status = data.get('status', 'todo')
+    time = data.get('time')
 
     conn = get_conn()
     cursor = conn.cursor()
 
     if use_mysql:
         cursor.execute(
-            "INSERT INTO tasks (title, description, status) VALUES (%s, %s, %s)",
-            (title, description, status)
+            "INSERT INTO tasks (title, description, status, due_time) VALUES (%s, %s, %s, %s)",
+            (title, description, status, time)
         )
         conn.commit()
     else:
         cursor.execute(
-            "INSERT INTO tasks (title, description, status) VALUES (?, ?, ?)",
-            (title, description, status)
+            "INSERT INTO tasks (title, description, status, due_time) VALUES (?, ?, ?, ?)",
+            (title, description, status, time)
         )
         conn.commit()
 
@@ -85,7 +94,7 @@ def get_tasks():
     status = request.args.get('status')
     sort = request.args.get('sort', 'asc')
 
-    base = "SELECT id, title, description, status, created_at FROM tasks"
+    base = "SELECT id, title, description, status, due_time, created_at FROM tasks"
     params = []
     if status:
         base += " WHERE status = %s" if use_mysql else " WHERE status = ?"
@@ -110,7 +119,8 @@ def get_tasks():
             "title": task[1],
             "description": task[2],
             "status": task[3],
-            "created_at": str(task[4])
+            "time": task[4],
+            "created_at": str(task[5])
         })
 
     return jsonify(result)
@@ -125,20 +135,21 @@ def update_task(id):
     title = data.get('title')
     description = data.get('description')
     status = data.get('status')
+    time = data.get('time')
 
     conn = get_conn()
     cursor = conn.cursor()
 
     if use_mysql:
         cursor.execute(
-            "UPDATE tasks SET title=%s, description=%s, status=%s WHERE id=%s",
-            (title, description, status, id)
+            "UPDATE tasks SET title=%s, description=%s, status=%s, due_time=%s WHERE id=%s",
+            (title, description, status, time, id)
         )
         conn.commit()
     else:
         cursor.execute(
-            "UPDATE tasks SET title=?, description=?, status=? WHERE id=?",
-            (title, description, status, id)
+            "UPDATE tasks SET title=?, description=?, status=?, due_time=? WHERE id=?",
+            (title, description, status, time, id)
         )
         conn.commit()
 

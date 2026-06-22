@@ -16,7 +16,7 @@ async function fetchTasks() {
       li.innerHTML = `
         <div class="task-head">
           <strong class="task-title">${escapeHtml(t.title)}</strong>
-          <span class="meta">${t.created_at}</span>
+          <span class="meta">${t.time || ''} ${t.created_at}</span>
         </div>
         <div class="task-body">${escapeHtml(t.description || '')}</div>
         <div class="task-actions">
@@ -37,7 +37,7 @@ async function fetchTasks() {
       await fetch('/tasks/' + t.id, {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({title: t.title, description: t.description, status: select.value})
+        body: JSON.stringify({title: t.title, description: t.description, status: select.value, time: t.time})
       })
       fetchTasks()
     })
@@ -64,8 +64,23 @@ async function fetchTasks() {
       descInput.rows = 3
       descInput.style.width = '100%'
 
+      const timeInput = document.createElement('input')
+      timeInput.type = 'datetime-local'
+      timeInput.className = 'edit-time'
+      timeInput.style.width = '100%'
+      // convert server time to datetime-local if possible
+      if (t.time) {
+        // handle formats like "YYYY-MM-DD HH:MM:SS" or ISO strings
+        let v = t.time.replace(' ', 'T')
+        if (v.length > 16) v = v.slice(0,16)
+        timeInput.value = v
+      } else {
+        timeInput.value = ''
+      }
+
       titleEl.replaceWith(titleInput)
       bodyEl.replaceWith(descInput)
+      descInput.after(timeInput)
 
       editBtn.style.display = 'none'
 
@@ -85,11 +100,12 @@ async function fetchTasks() {
         const newTitle = titleInput.value
         const newDesc = descInput.value
         const newStatus = select.value
+        const newTime = timeInput.value
 
         await fetch('/tasks/' + t.id, {
           method: 'PUT',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({title: newTitle, description: newDesc, status: newStatus})
+          body: JSON.stringify({title: newTitle, description: newDesc, status: newStatus, time: newTime})
         })
         fetchTasks()
       })
@@ -116,16 +132,18 @@ document.getElementById('task-form').addEventListener('submit', async (e)=>{
   e.preventDefault()
   const title = document.getElementById('title').value
   const description = document.getElementById('description').value
+  const time = document.getElementById('time').value
   const status = document.getElementById('status').value
 
   await fetch('/tasks', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({title, description, status})
+    body: JSON.stringify({title, description, status, time})
   })
 
   document.getElementById('title').value = ''
   document.getElementById('description').value = ''
+  document.getElementById('time').value = ''
   fetchTasks()
 })
 
